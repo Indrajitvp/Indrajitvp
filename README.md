@@ -92,5 +92,3 @@ A competitive programming community platform with streak tracking, leaderboards 
   &nbsp;·&nbsp;
   <a href="https://leetcode.com/u/Indrajit_vp/">LeetCode</a>
 </p>
-
-<p align="center"><sub>Open to internship and SDE opportunities.</sub></p>
