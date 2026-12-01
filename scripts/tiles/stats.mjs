@@ -1,4 +1,5 @@
 import { doc, card, chips, blobs, label, SOFT_FILTER, esc, P } from '../svg.mjs';
+import { LEETCODE_USER } from '../fetch-stats.mjs';
 
 const W = 400;
 const X = 30;
@@ -77,7 +78,9 @@ const heightFor = (items) => {
 export function stats(data) {
   const lc = data.leetcode;
   const gh = data.github;
-  const when = new Date(data.updated || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  // Oldest successful fetch across the two sources, so the date never claims more than the numbers deserve.
+  const stamps = [lc.fetchedAt, gh.fetchedAt].filter(Boolean).sort();
+  const when = new Date(stamps[0] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const foot = `Updated ${when} · refreshed daily by GitHub Actions`;
 
   const lcChips = [
@@ -89,9 +92,9 @@ export function stats(data) {
   ];
   const ghChips = [
     { label: `${gh.current}-day streak`, dot: P.peach },
-    { label: `${gh.longest}-day best`, dot: P.rose },
+    { label: `${gh.longest}-day best this year`, dot: P.rose },
     { label: `${gh.activeDays} active days`, dot: P.violet },
-    { label: `${fmt(gh.repos)} repos`, dot: P.blue },
+    ...(gh.repos != null ? [{ label: `${fmt(gh.repos)} repos`, dot: P.blue }] : []),
   ];
   const H = Math.max(heightFor(lcChips), heightFor(ghChips));
 
@@ -119,7 +122,7 @@ export function stats(data) {
       levels: LEVELS.amber,
       foot,
       title: `LeetCode: ${lc.solved} problems solved`,
-      desc: `LeetCode (${'Indrajit_vp'}): ${lc.solved} problems solved. ${lc.easy} easy, ${lc.medium} medium, ${lc.hard} hard.${lc.rating ? ` Contest rating ${lc.rating} across ${lc.contests} contests.` : ''}`,
+      desc: `LeetCode (${LEETCODE_USER}): ${lc.solved} problems solved. ${lc.easy} easy, ${lc.medium} medium, ${lc.hard} hard.${lc.rating ? ` Contest rating ${lc.rating} across ${lc.contests} contests.` : ''}`,
     }),
     github: shell({
       H,
@@ -136,7 +139,7 @@ export function stats(data) {
       levels: LEVELS.violet,
       foot,
       title: `GitHub: ${gh.total} contributions in the last year`,
-      desc: `GitHub: ${gh.total} contributions in the last year. Current streak ${gh.current} days, longest ${gh.longest} days, ${gh.activeDays} active days, ${gh.repos} public repositories.`,
+      desc: `GitHub: ${gh.total} contributions in the last year. Current streak ${gh.current} days, longest ${gh.longest} days, ${gh.activeDays} active days${gh.repos != null ? `, ${gh.repos} public repositories` : ''}.`,
     }),
   };
 }

@@ -1,5 +1,7 @@
 // Fetches public LeetCode and GitHub numbers. No tokens required.
 // If a source is down, the last good numbers from data/stats.json are kept, so a tile never goes blank.
+// The GITHUB_TOKEN is optional: it only raises the API rate limit for the repo-count call.
+// The GitHub contribution calendar is read from the public profile page, which has no official API for it.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -45,7 +47,10 @@ export async function fetchLeetCode() {
   const by = Object.fromEntries(user.submitStatsGlobal.acSubmissionNum.map((r) => [r.difficulty, r.count]));
   const calendar = JSON.parse(user.submissionCalendar || '{}');
   const perDay = {};
-  for (const [ts, n] of Object.entries(calendar)) perDay[iso(new Date(Number(ts) * 1000))] = (perDay[iso(new Date(Number(ts) * 1000))] || 0) + n;
+  for (const [ts, n] of Object.entries(calendar)) {
+    const day = iso(new Date(Number(ts) * 1000));
+    perDay[day] = (perDay[day] || 0) + n;
+  }
 
   const today = utcToday();
   const start = windowStart(today);
@@ -66,7 +71,8 @@ export async function fetchLeetCode() {
 
 export async function fetchGitHub() {
   const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
-  const profile = await fetchJson(`https://api.github.com/users/${GITHUB_USER}`, { headers });
+  // Only the repo count comes from the API; if it is unreachable the rest of the tile still renders.
+  const profile = await fetchJson(`https://api.github.com/users/${GITHUB_USER}`, { headers }).catch(() => null);
 
   const res = await fetch(`https://github.com/users/${GITHUB_USER}/contributions`, {
     headers: { 'user-agent': UA },
@@ -89,6 +95,8 @@ export async function fetchGitHub() {
     if (date && level !== undefined) all.push({ date, level: Number(level), count: counts[id] ?? (Number(level) ? 1 : 0) });
   }
   if (!all.length || Number.isNaN(total)) throw new Error('GitHub: could not read the contribution calendar');
+  // If the per-day tooltips vanish from the markup the counts would silently turn into guesses; fail loudly and keep the cache instead.
+  if (Object.keys(counts).length < all.length / 2) throw new Error('GitHub: contribution tooltips not found, page markup changed?');
   all.sort((a, b) => a.date.localeCompare(b.date));
 
   // Streaks. A zero today does not break the current streak, the day is still in progress.
@@ -110,9 +118,8 @@ export async function fetchGitHub() {
     current,
     longest,
     activeDays: all.filter((d) => d.count > 0).length,
-    repos: profile.public_repos,
-    followers: profile.followers,
-    days: all.slice(-WEEKS * 7),
+    repos: profile ? profile.public_repos : null,
+    days: all.filter((d) => d.date >= iso(windowStart(utcToday()))),
   };
 }
 
@@ -125,10 +132,12 @@ export async function loadStats({ offline = false } = {}) {
   }
 
   const next = { ...cache };
+  let fetched = 0;
   const jobs = offline ? [] : [['leetcode', fetchLeetCode], ['github', fetchGitHub]];
   for (const [key, fn] of jobs) {
     try {
-      next[key] = await fn();
+      next[key] = { ...(await fn()), fetchedAt: new Date().toISOString() };
+      fetched += 1;
       console.log(`stats: ${key} fetched`);
     } catch (err) {
       console.warn(`stats: ${key} failed (${err.message}); ${cache[key] ? 'keeping the last good numbers' : 'no cache to fall back on'}`);
@@ -136,8 +145,8 @@ export async function loadStats({ offline = false } = {}) {
   }
   if (!next.leetcode || !next.github) throw new Error('stats: missing data and no cache to fall back on');
 
-  if (!offline) {
-    next.updated = new Date().toISOString();
+  // Nothing new, nothing to write: a failed run must not move the cache forward or claim fresh numbers.
+  if (!offline && fetched > 0) {
     await mkdir(path.dirname(CACHE), { recursive: true });
     await writeFile(CACHE, `${JSON.stringify(next)}\n`, 'utf8');
   }

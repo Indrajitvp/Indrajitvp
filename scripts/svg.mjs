@@ -68,7 +68,6 @@ export function text(x, y, lines, { size = 16, weight = 400, fill = P.ink, ancho
 export const BASE_CSS = `
 text{font-family:${FONT}}
 .float{animation:float 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.float2{animation:float 8s ease-in-out infinite reverse;transform-box:fill-box;transform-origin:center}
 .bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .drift{animation:drift 14s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
@@ -85,7 +84,6 @@ text{font-family:${FONT}}
 .flame{animation:flame 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
 .wave{animation:wave 12s linear infinite}
 .wave2{animation:wave 18s linear infinite reverse}
-.hue{animation:hue 9s linear infinite}
 .ch{fill-opacity:0;animation:chin .01s forwards}
 .cur{fill-opacity:0;animation:curs 1s steps(1) infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -104,7 +102,6 @@ text{font-family:${FONT}}
 @keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
 @keyframes flame{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.93,1.1) rotate(2deg)}}
 @keyframes wave{to{transform:translateX(-400px)}}
-@keyframes hue{to{filter:hue-rotate(360deg)}}
 @keyframes chin{to{fill-opacity:1}}
 @keyframes curs{0%,49%{fill-opacity:1}50%,100%{fill-opacity:0}}
 @media (prefers-reduced-motion:reduce){
@@ -145,9 +142,9 @@ export function chips(items, x, y, maxW, { fill = P.white, stroke = P.violetEdge
   let n = 0;
   let out = '';
   for (const it of items) {
-    const label = typeof it === 'string' ? it : it.label;
+    const name = typeof it === 'string' ? it : it.label;
     const dot = typeof it === 'string' ? P.violet : it.dot;
-    const w = Math.ceil(label.length * size * 0.56 + 36);
+    const w = Math.ceil([...name].length * size * 0.56 + 36);
     if (cx > 0 && cx + w > maxW) {
       cx = 0;
       cy += H + GAP;
@@ -156,7 +153,7 @@ export function chips(items, x, y, maxW, { fill = P.white, stroke = P.violetEdge
     out += `<g transform="translate(${x + cx} ${y + cy})"><g class="pop" style="animation-delay:${(delay + n * step).toFixed(2)}s">
 <rect width="${w}" height="${H}" rx="${H / 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
 <circle cx="15" cy="${H / 2}" r="4.5" fill="${dot}"/>
-<text x="26" y="${H / 2 + 4.4}" font-size="${size}" font-weight="700" fill="${P.ink}">${esc(label)}</text>
+<text x="26" y="${H / 2 + 4.4}" font-size="${size}" font-weight="700" fill="${P.ink}">${esc(name)}</text>
 </g></g>`;
     cx += w + GAP;
     n += 1;

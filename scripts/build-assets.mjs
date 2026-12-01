@@ -10,6 +10,7 @@ import { about, status } from './tiles/about.mjs';
 import { projects } from './tiles/projects.mjs';
 import { stack } from './tiles/stack.mjs';
 import { stats } from './tiles/stats.mjs';
+import { footer } from './tiles/footer.mjs';
 import { loadStats } from './fetch-stats.mjs';
 
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
@@ -25,6 +26,7 @@ const files = {
   'about.svg': about(),
   'status.svg': status(),
   ...Object.fromEntries(Object.entries(projects()).map(([k, v]) => [`project-${k}.svg`, v])),
+  'footer.svg': footer(),
   'stats-leetcode.svg': live.leetcode,
   'stats-github.svg': live.github,
   ...Object.fromEntries(Object.entries(stack()).map(([k, v]) => [`stack-${k}.svg`, v])),

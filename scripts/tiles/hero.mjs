@@ -1,6 +1,5 @@
-import { doc, card, esc, P, tw } from '../svg.mjs';
+import { doc, card, esc, P, tw, W } from '../svg.mjs';
 
-const W = 800;
 const H = 300;
 
 const NAME = 'Indrajit V P';
