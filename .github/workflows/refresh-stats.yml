@@ -1,0 +1,48 @@
+name: Refresh profile stats
+
+# Redraws the LeetCode and GitHub tiles from public data once a day.
+# Also re-renders the tiles whenever the generator scripts change.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/refresh-stats.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-stats
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Keeps the previous numbers if LeetCode or GitHub is briefly unreachable.
+      - name: Render tiles
+        run: node scripts/build-assets.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets data
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "[CHORE] Refresh live stats"
+          git pull --rebase origin main
+          git push

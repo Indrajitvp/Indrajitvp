@@ -101,7 +101,7 @@ text{font-family:${FONT}}
 @keyframes sweep{0%{transform:translateX(-160px)}45%,100%{transform:translateX(960px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes unspin{to{transform:rotate(-360deg)}}
-@keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
 @keyframes flame{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.93,1.1) rotate(2deg)}}
 @keyframes wave{to{transform:translateX(-400px)}}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
