@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="352" viewBox="0 0 400 352" role="img" aria-labelledby="t d">
+<title id="t">ALGOMATES: Next.js, Django, Supabase, Vercel</title>
+<desc id="d">ALGOMATES. A competitive programming community platform with streak tracking, leaderboards and LeetCode-synced progress — 100+ active users, built solo end to end. Built with Next.js, Django, Supabase, Vercel.</desc>
+<defs>
+<clipPath id="c"><rect x="5" y="5" width="390" height="342" rx="26"/></clipPath>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<style>
+text{font-family:'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif}
+.float{animation:float 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.float2{animation:float 8s ease-in-out infinite reverse;transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.drift{animation:drift 14s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.rise{animation:rise .8s ease-out both}
+.fade{animation:fade .9s ease-out both}
+.growx{animation:growx 1.1s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:left center}
+.growy{animation:growy 1.1s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center bottom}
+.growy-loop{animation:growyl 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.nudge{animation:nudge 1.8s ease-in-out infinite}
+.sweep{animation:sweep 5s ease-in-out infinite}
+.spin{animation:spin 18s linear infinite}
+.unspin{animation:unspin 18s linear infinite;transform-box:fill-box;transform-origin:center}
+.ring{animation:ring 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.flame{animation:flame 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.wave{animation:wave 12s linear infinite}
+.wave2{animation:wave 18s linear infinite reverse}
+.hue{animation:hue 9s linear infinite}
+.ch{fill-opacity:0;animation:chin .01s forwards}
+.cur{fill-opacity:0;animation:curs 1s steps(1) infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(22px,-16px) scale(1.08)}66%{transform:translate(-18px,14px) scale(.94)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growyl{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes sweep{0%{transform:translateX(-160px)}45%,100%{transform:translateX(960px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes unspin{to{transform:rotate(-360deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes flame{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.93,1.1) rotate(2deg)}}
+@keyframes wave{to{transform:translateX(-400px)}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes chin{to{fill-opacity:1}}
+@keyframes curs{0%,49%{fill-opacity:1}50%,100%{fill-opacity:0}}
+@media (prefers-reduced-motion:reduce){
+*{animation:none!important}
+.ch{fill-opacity:1}
+}
+</style>
+
+<rect x="5" y="5" width="390" height="342" rx="26" fill="#FFE3EE" stroke="#FFC6DC" stroke-width="1.5"/>
+<g clip-path="url(#c)" opacity=".6"><g filter="url(#soft)"><circle class="drift" style="animation-delay:-0s" cx="330" cy="50" r="80" fill="#FFB3D1"/><circle class="drift" style="animation-delay:-6s" cx="40" cy="332" r="70" fill="#FFE7AA"/></g></g>
+<g class="rise"><circle cx="41" cy="42" r="13" fill="#FF4F93"/><circle class="ring" cx="41" cy="42" r="13" fill="none" stroke="#FF4F93" stroke-width="2"/><path d="M41 36l1.9 4.1 4.1 1.9-4.1 1.9-1.9 4.1-1.9-4.1-4.1-1.9 4.1-1.9z" fill="#fff"/></g><text x="64" y="46.6" font-size="12.5" font-weight="800" letter-spacing="2" fill="#FF4F93">FEATURED PROJECT</text>
+<g class="rise" style="animation-delay:.15s"><text x="30" y="98" font-size="33" font-weight="900" letter-spacing="-.5" fill="#1E1B3A">ALGOMATES</text></g>
+<rect class="growx" style="animation-delay:.4s" x="30" y="108" width="72" height="5" rx="2.5" fill="#FF4F93"/>
+
+<g transform="translate(296 18)">
+  <rect class="growy-loop" style="animation-delay:-0s" x="0" y="70" width="16" height="30" rx="5" fill="#6C4DFF"/><rect class="growy-loop" style="animation-delay:-0.4s" x="22" y="52" width="16" height="48" rx="5" fill="#FF4F93"/><rect class="growy-loop" style="animation-delay:-0.8s" x="44" y="62" width="16" height="38" rx="5" fill="#F59E0B"/><rect class="growy-loop" style="animation-delay:-1.2s" x="66" y="32" width="16" height="68" rx="5" fill="#12B886"/>
+  <g transform="translate(66 -2)"><g class="flame">
+    <path d="M8 0C8 0 0 9 0 15a8 8 0 0 0 16 0C16 9 8 0 8 0Z" fill="#FF7A3D"/><path d="M8 8C8 8 4 13 4 16a4 4 0 0 0 8 0C12 13 8 8 8 8Z" fill="#FFD24B"/>
+  </g></g>
+</g>
+<g class="rise" style="animation-delay:.4s"><text x="30" y="140" font-size="14.5" font-weight="400" fill="#38345A" text-anchor="start" ><tspan x="30" dy="0">A competitive programming community</tspan><tspan x="30" dy="21.0">platform with streak tracking, leaderboards</tspan><tspan x="30" dy="21.0">and LeetCode-synced progress — 100+ active</tspan><tspan x="30" dy="21.0">users, built solo end to end.</tspan></text></g>
+<g class="rise" style="animation-delay:.6s"><text x="30" y="244" font-size="14.5" font-weight="800" fill="#FF4F93">algomates.dev</text><g transform="translate(147.2 239.5)"><g class="nudge"><path d="M0 -5L6 0L0 5M-8 0H6" fill="none" stroke="#FF4F93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>
+<g transform="translate(30 258)"><g class="pop" style="animation-delay:0.70s">
+<rect width="85" height="28" rx="14" fill="#FFFFFF" stroke="#DCD3FF" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#111111"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">Next.js</text>
+</g></g><g transform="translate(123 258)"><g class="pop" style="animation-delay:0.77s">
+<rect width="78" height="28" rx="14" fill="#FFFFFF" stroke="#DCD3FF" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#0C4B33"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">Django</text>
+</g></g><g transform="translate(209 258)"><g class="pop" style="animation-delay:0.84s">
+<rect width="92" height="28" rx="14" fill="#FFFFFF" stroke="#DCD3FF" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#3ECF8E"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">Supabase</text>
+</g></g><g transform="translate(30 294)"><g class="pop" style="animation-delay:0.91s">
+<rect width="78" height="28" rx="14" fill="#FFFFFF" stroke="#DCD3FF" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#111111"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">Vercel</text>
+</g></g>
+
+</svg>

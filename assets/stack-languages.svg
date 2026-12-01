@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="212" viewBox="0 0 240 212" role="img" aria-labelledby="t d">
+<title id="t">languages: TypeScript, JavaScript, Python, C++</title>
+<desc id="d">LANGUAGES: TypeScript, JavaScript, Python, C++</desc>
+<defs>
+<clipPath id="c"><rect x="5" y="5" width="230" height="202" rx="26"/></clipPath>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<style>
+text{font-family:'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif}
+.float{animation:float 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.float2{animation:float 8s ease-in-out infinite reverse;transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.drift{animation:drift 14s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.rise{animation:rise .8s ease-out both}
+.fade{animation:fade .9s ease-out both}
+.growx{animation:growx 1.1s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:left center}
+.growy{animation:growy 1.1s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center bottom}
+.growy-loop{animation:growyl 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.nudge{animation:nudge 1.8s ease-in-out infinite}
+.sweep{animation:sweep 5s ease-in-out infinite}
+.spin{animation:spin 18s linear infinite}
+.unspin{animation:unspin 18s linear infinite;transform-box:fill-box;transform-origin:center}
+.ring{animation:ring 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.flame{animation:flame 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.wave{animation:wave 12s linear infinite}
+.wave2{animation:wave 18s linear infinite reverse}
+.hue{animation:hue 9s linear infinite}
+.ch{fill-opacity:0;animation:chin .01s forwards}
+.cur{fill-opacity:0;animation:curs 1s steps(1) infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(22px,-16px) scale(1.08)}66%{transform:translate(-18px,14px) scale(.94)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growyl{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes sweep{0%{transform:translateX(-160px)}45%,100%{transform:translateX(960px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes unspin{to{transform:rotate(-360deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes flame{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.93,1.1) rotate(2deg)}}
+@keyframes wave{to{transform:translateX(-400px)}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes chin{to{fill-opacity:1}}
+@keyframes curs{0%,49%{fill-opacity:1}50%,100%{fill-opacity:0}}
+@media (prefers-reduced-motion:reduce){
+*{animation:none!important}
+.ch{fill-opacity:1}
+}
+</style>
+
+<rect x="5" y="5" width="230" height="202" rx="26" fill="#FFEBDD" stroke="#FFD6BC" stroke-width="1.5"/>
+<g clip-path="url(#c)" opacity=".6"><g filter="url(#soft)"><circle class="drift" style="animation-delay:-0s" cx="210" cy="30" r="62" fill="#FFC59B"/><circle class="drift" style="animation-delay:-5s" cx="30" cy="202" r="56" fill="#FFE7AA"/></g></g>
+<g class="rise"><circle cx="39" cy="40" r="13" fill="#FF7A3D"/><circle class="ring" cx="39" cy="40" r="13" fill="none" stroke="#FF7A3D" stroke-width="2"/><path d="M39 34l1.9 4.1 4.1 1.9-4.1 1.9-1.9 4.1-1.9-4.1-4.1-1.9 4.1-1.9z" fill="#fff"/></g><text x="62" y="44.6" font-size="12.5" font-weight="800" letter-spacing="2" fill="#FF7A3D">LANGUAGES</text>
+<g transform="translate(28 78)"><g class="pop" style="animation-delay:0.30s">
+<rect width="106" height="28" rx="14" fill="#FFFFFF" stroke="#FFD6BC" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#3178C6"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">TypeScript</text>
+</g></g><g transform="translate(28 114)"><g class="pop" style="animation-delay:0.37s">
+<rect width="106" height="28" rx="14" fill="#FFFFFF" stroke="#FFD6BC" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#F7DF1E"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">JavaScript</text>
+</g></g><g transform="translate(28 150)"><g class="pop" style="animation-delay:0.44s">
+<rect width="78" height="28" rx="14" fill="#FFFFFF" stroke="#FFD6BC" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#3776AB"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">Python</text>
+</g></g><g transform="translate(114 150)"><g class="pop" style="animation-delay:0.51s">
+<rect width="57" height="28" rx="14" fill="#FFFFFF" stroke="#FFD6BC" stroke-width="1.2"/>
+<circle cx="15" cy="14" r="4.5" fill="#00599C"/>
+<text x="26" y="18.4" font-size="12.5" font-weight="700" fill="#1E1B3A">C++</text>
+</g></g>
+<g class="bob"><circle cx="202" cy="178" r="8" fill="#FF7A3D" opacity=".3"/></g>
+
+</svg>

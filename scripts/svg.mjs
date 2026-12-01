@@ -147,7 +147,7 @@ export function chips(items, x, y, maxW, { fill = P.white, stroke = P.violetEdge
   for (const it of items) {
     const label = typeof it === 'string' ? it : it.label;
     const dot = typeof it === 'string' ? P.violet : it.dot;
-    const w = Math.ceil(tw(label, size, 700) + 38);
+    const w = Math.ceil(label.length * size * 0.56 + 36);
     if (cx > 0 && cx + w > maxW) {
       cx = 0;
       cy += H + GAP;
@@ -163,3 +163,14 @@ export function chips(items, x, y, maxW, { fill = P.white, stroke = P.violetEdge
   }
   return { svg: out, height: cy + H };
 }
+
+// Soft drifting colour blobs behind a tile's content. Add SOFT_FILTER to the tile's defs.
+export const SOFT_FILTER = `<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>`;
+export const blobs = (list) =>
+  `<g clip-path="url(#c)" opacity=".6"><g filter="url(#soft)">${list
+    .map(([x, y, r, color, d = 0]) => `<circle class="drift" style="animation-delay:-${d}s" cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`)
+    .join('')}</g></g>`;
+
+// Small section label with a coloured icon disc, used at the top of content tiles.
+export const label = (x, y, name, color) =>
+  `<g class="rise"><circle cx="${x + 13}" cy="${y}" r="13" fill="${color}"/><circle class="ring" cx="${x + 13}" cy="${y}" r="13" fill="none" stroke="${color}" stroke-width="2"/><path d="M${x + 13} ${y - 6}l1.9 4.1 4.1 1.9-4.1 1.9-1.9 4.1-1.9-4.1-4.1-1.9 4.1-1.9z" fill="#fff"/></g><text x="${x + 36}" y="${y + 4.6}" font-size="12.5" font-weight="800" letter-spacing="2" fill="${color}">${esc(name)}</text>`;
