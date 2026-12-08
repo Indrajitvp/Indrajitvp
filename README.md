@@ -20,7 +20,7 @@
 ## 🧑‍💻 About Me
 
 - 🎓 Third-year **CSE (AI &amp; DS)** student at **SASTRA University**
-- 💼 Software Development Engineer at **Prabha Technologies**, on the core team of a campus platform used by **16,000+ students**
+- 💼 Software Development Engineer at **Prabha Technologies**.
 - 🛠️ I spend most of my time turning real-world problems into products people actually use
 - ⚙️ Interested in systems that hold up under real traffic: clean APIs, sane data models, and the unglamorous infrastructure work that keeps things running
 
