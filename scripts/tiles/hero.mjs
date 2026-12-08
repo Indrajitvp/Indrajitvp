@@ -1,112 +1,82 @@
-import { doc, card, esc, P, tw, W } from '../svg.mjs';
+import { doc, card, text, eyebrow, goldGradient, tw, P, W } from '../svg.mjs';
 
-const H = 300;
+const H = 320;
 
-const NAME = 'Indrajit V P';
-const KICKER = "FULL-STACK DEVELOPER  ·  SASTRA CSE '28";
+const FIRST = 'INDRAJIT';
+const LAST = 'V P';
+const KICKER = "FULL-STACK DEVELOPER · SASTRA CSE '28";
 const TAGLINE = ['Passionate about solving complex problems', 'through efficient, scalable engineering.'];
 
-// Types a line out one character at a time. Spaces are non-breaking so they survive as their own spans.
-function typed(line, x, y, size, start, step, { cursor = false } = {}) {
-  const chars = [...line]
-    .map((c, i) => `<tspan class="ch" style="animation-delay:${(start + i * step).toFixed(2)}s">${esc(c === ' ' ? ' ' : c)}</tspan>`)
-    .join('');
-  const cur = cursor
-    ? `<tspan class="cur" fill="${P.violet}" style="animation-delay:${(start + line.length * step).toFixed(2)}s">|</tspan>`
-    : '';
-  return `<text x="${x}" y="${y}" font-size="${size}" font-style="italic" fill="${P.muted}">${chars}${cur}</text>`;
-}
+const X = 48;
+const NAME_MAX = 500; // keeps the name clear of the emblem
+const LS = 1.5;
 
-// A small language badge that orbits the editor card and stays upright while it travels.
-function badge(angle, r, cx, cy, label, bg, fg) {
-  const x = (cx + r * Math.cos((angle * Math.PI) / 180)).toFixed(1);
-  const y = (cy + r * Math.sin((angle * Math.PI) / 180)).toFixed(1);
-  return `<g transform="translate(${x} ${y})"><g class="unspin">
-<circle r="19" fill="${bg}" stroke="#fff" stroke-width="3"/>
-<text y="4.6" font-size="${label.length > 2 ? 11 : 13}" font-weight="800" fill="${fg}" text-anchor="middle">${esc(label)}</text>
-</g></g>`;
+// A slowly turning dial with two orbiting points and the monogram in the middle.
+function emblem(cx, cy) {
+  const ticks = Array.from({ length: 72 }, (_, i) => {
+    const a = (i * 5 * Math.PI) / 180;
+    const major = i % 6 === 0;
+    const r1 = 104;
+    const r2 = major ? 113 : 109;
+    const f = (r, fn) => (cx + r * fn(a)).toFixed(1);
+    return `<line x1="${f(r1, Math.cos)}" y1="${(cy + r1 * Math.sin(a)).toFixed(1)}" x2="${f(r2, Math.cos)}" y2="${(cy + r2 * Math.sin(a)).toFixed(1)}" stroke="${major ? P.gold : 'rgba(255,255,255,.16)'}" stroke-width="${major ? 1.4 : 1}"/>`;
+  }).join('');
+  const spin = (cls) => `class="${cls}" style="transform-origin:${cx}px ${cy}px"`;
+  return `
+<g class="fade" style="animation-delay:.3s">
+  <circle cx="${cx}" cy="${cy}" r="150" fill="url(#glow)" class="breathe"/>
+  <g ${spin('cw')}>${ticks}</g>
+  <circle cx="${cx}" cy="${cy}" r="104" fill="none" stroke="rgba(255,255,255,.07)"/>
+  <g ${spin('ccw')}><circle cx="${cx}" cy="${cy}" r="80" fill="none" stroke="${P.gold}" stroke-opacity=".45" stroke-dasharray="2 7"/></g>
+  <circle cx="${cx}" cy="${cy}" r="56" fill="#0D0D0D" stroke="rgba(255,255,255,.1)"/>
+  <circle cx="${cx}" cy="${cy}" r="56" fill="url(#glow)"/>
+  <g ${spin('orbit')}><circle cx="${cx + 80}" cy="${cy}" r="9" fill="url(#glow)"/><circle cx="${cx + 80}" cy="${cy}" r="3.5" fill="${P.goldBright}"/></g>
+  <g ${spin('orbit2')}><circle cx="${cx}" cy="${cy - 104}" r="2.5" fill="${P.text}"/></g>
+  ${text(cx, cy + 12, 'IVP', { size: 36, font: 'd', anchor: 'middle', ls: 2, fill: 'url(#mono)' })}
+</g>`;
 }
 
 export function hero() {
-  const bars = [
-    [0, 118, P.violet, 0],
-    [16, 84, P.rose, 0.15],
-    [16, 140, P.blue, 0.3],
-    [0, 96, P.amber, 0.45],
-    [16, 70, P.mint, 0.6],
-    [32, 110, P.violet, 0.75],
-  ]
-    .map(
-      ([ind, w, fill, d], i) =>
-        `<rect class="growx" style="animation-delay:${(0.9 + d).toFixed(2)}s" x="${22 + ind}" y="${52 + i * 19}" width="${w}" height="9" rx="4.5" fill="${fill}" opacity=".85"/>`,
-    )
-    .join('');
+  // Size the name to fill its column.
+  const full = `${FIRST} ${LAST}`;
+  const size = Math.min(112, Math.floor((NAME_MAX - LS * (full.length - 1)) / tw(full, 1, { font: 'd' })));
+  const firstW = tw(`${FIRST} `, size, { font: 'd', ls: LS }) + LS;
+  const lastW = tw(LAST, size, { font: 'd', ls: LS });
+  const yName = 92 + size * 0.78;
+  const yTag = yName + 48;
 
-  const kickerW = Math.round(tw(KICKER, 12.5, 700)) + 40;
-  const cx = 672;
-  const cy = 150;
+  const cx = 668;
+  const cy = 162;
 
   const body = `
-${card(W, H, 'url(#bg)', P.violetEdge)}
+${card(W, H, { glows: [[90, 40, 260, 0], [W - 120, H, 220, 3]] })}
 <g clip-path="url(#c)">
-  <g filter="url(#blur)" opacity=".85">
-    <circle class="drift" cx="120" cy="70" r="92" fill="#CDBFFF"/>
-    <circle class="drift" style="animation-delay:-4s" cx="700" cy="60" r="84" fill="#FFC6DD"/>
-    <circle class="drift" style="animation-delay:-8s" cx="560" cy="290" r="100" fill="#BFE2FF"/>
-    <circle class="drift" style="animation-delay:-11s" cx="230" cy="300" r="74" fill="#FFE7AA"/>
-  </g>
-  <rect x="5" y="5" width="${W - 10}" height="${H - 10}" fill="url(#dots)"/>
+  <rect x="5" y="5" width="${W - 10}" height="${H - 10}" fill="url(#grid)" mask="url(#fadeGrid)"/>
 </g>
 
-<!-- kicker pill -->
-<g class="rise" style="animation-delay:.1s">
-  <rect x="44" y="40" width="${kickerW}" height="32" rx="16" fill="#fff" fill-opacity=".85" stroke="${P.violetEdge}" stroke-width="1.2"/>
-  <circle class="ring" cx="64" cy="56" r="4.5" fill="${P.mint}"/><circle cx="64" cy="56" r="4.5" fill="${P.mint}"/>
-  <text x="78" y="60.4" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="${P.violet}">${esc(KICKER.replace(/ {2}/g, '  '))}</text>
-</g>
+${eyebrow(X, 64, KICKER, { delay: 0.1 })}
 
-<!-- name -->
 <g class="rise" style="animation-delay:.25s">
-  <text x="42" y="146" font-size="68" font-weight="900" letter-spacing="-1.5" fill="url(#name)">${esc(NAME)}</text>
+  ${text(X - 3, yName, FIRST, { size, font: 'd', ls: LS })}
+  ${text(X - 3 + firstW, yName, LAST, { size, font: 'd', ls: LS, fill: 'url(#name)' })}
 </g>
 
-<!-- tagline, typed out -->
-${typed(TAGLINE[0], 46, 196, 19, 0.9, 0.028)}
-${typed(TAGLINE[1], 46, 224, 19, 0.9 + TAGLINE[0].length * 0.028 + 0.2, 0.028, { cursor: true })}
+<g class="rise" style="animation-delay:.5s">${text(X, yTag, TAGLINE, { size: 18, fill: P.text2, lh: 1.5 })}</g>
 
-<!-- underline that draws itself -->
-<rect class="growx" style="animation-delay:.6s" x="46" y="256" width="150" height="6" rx="3" fill="url(#name)"/>
-<rect class="growx" style="animation-delay:.9s" x="204" y="256" width="46" height="6" rx="3" fill="${P.rose}" opacity=".7"/>
-<rect class="growx" style="animation-delay:1.2s" x="258" y="256" width="20" height="6" rx="3" fill="${P.amber}" opacity=".8"/>
+<rect class="growx" style="animation-delay:.8s" x="${X}" y="${yTag + 50}" width="56" height="2" fill="${P.gold}"/>
+<rect class="growx" style="animation-delay:1s" x="${X + 64}" y="${yTag + 50}" width="10" height="2" fill="${P.gold}" opacity=".5"/>
+<rect class="growx" style="animation-delay:1.15s" x="${X + 80}" y="${yTag + 50}" width="4" height="2" fill="${P.gold}" opacity=".3"/>
 
-<!-- editor card with orbiting language badges -->
-<g transform="translate(${cx - 100} ${cy - 88}) rotate(4 100 88)">
-  <g class="float">
-    <rect width="200" height="176" rx="20" fill="#fff" stroke="${P.violetEdge}" stroke-width="1.5"/>
-    <rect width="200" height="34" rx="20" fill="${P.violetBg}"/>
-    <rect y="20" width="200" height="14" fill="${P.violetBg}"/>
-    <circle cx="20" cy="17" r="5" fill="#FF6B6B"/><circle cx="36" cy="17" r="5" fill="#FFC24B"/><circle cx="52" cy="17" r="5" fill="#3FD07A"/>
-    ${bars}
-  </g>
-</g>
-<g class="spin" style="transform-origin:${cx}px ${cy}px">
-  ${badge(-90, 104, cx, cy, 'TS', '#3178C6', '#fff')}
-  ${badge(0, 104, cx, cy, 'Py', '#3776AB', '#FFD43B')}
-  ${badge(90, 104, cx, cy, 'C++', '#00599C', '#fff')}
-  ${badge(180, 104, cx, cy, 'JS', '#F7DF1E', '#1E1B3A')}
-</g>
+${emblem(cx, cy)}
 `;
 
+  const nameX = X - 3 + firstW;
   const defs = `
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#F4F0FF"/><stop offset=".55" stop-color="#FFF1F7"/><stop offset="1" stop-color="#E8F4FF"/>
-</linearGradient>
-<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="42" y1="0" x2="342" y2="0" spreadMethod="reflect">
-  <stop offset="0" stop-color="${P.violet}"/><stop offset=".5" stop-color="${P.rose}"/><stop offset="1" stop-color="${P.blue}"/>
-  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="600 0" dur="7s" repeatCount="indefinite"/>
-</linearGradient>
-<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="${P.violet}" fill-opacity=".14"/></pattern>
-<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>`;
+${goldGradient('name', nameX, nameX + lastW)}
+${goldGradient('mono', cx - 34, cx + 34, 5)}
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+<radialGradient id="fadeG" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="fadeGrid"><rect width="${W}" height="${H}" fill="url(#fadeG)"/></mask>`;
 
   return doc({
     w: W,
