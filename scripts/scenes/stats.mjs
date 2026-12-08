@@ -1,4 +1,4 @@
-import { doc, sky, text, tw, GREEN, P, W } from '../svg.mjs';
+import { doc, text, tw, GREEN, P, W, R } from '../svg.mjs';
 import { LEETCODE_USER } from '../fetch-stats.mjs';
 
 // One full-width row per source: a headline number and a full-year heatmap.
@@ -18,6 +18,7 @@ function heatmap(days) {
   const max = Math.max(1, ...days.map((d) => d.count));
   const first = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
   let cols = 0;
+  const weekly = [];
   const months = [];
   const cells = days
     .map((d, i) => {
@@ -25,6 +26,7 @@ function heatmap(days) {
       const col = Math.floor(slot / 7);
       const row = slot % 7;
       cols = col + 1;
+      weekly[col] = (weekly[col] || 0) + d.count;
       const date = new Date(`${d.date}T00:00:00Z`);
       // Label a month above the first column that starts in it.
       if (date.getUTCDate() <= 7 && row === 0 && col > 0) months.push([col, MONTHS[date.getUTCMonth()]]);
@@ -56,7 +58,13 @@ function heatmap(days) {
   const sweep = `<clipPath id="gridClip"><rect x="${GRID_X - 2}" y="${GRID_Y - 2}" width="${gridW + 4}" height="${7 * PITCH + 4}"/></clipPath>
 <g clip-path="url(#gridClip)"><rect class="sweep" x="${GRID_X - 90}" y="${GRID_Y - 2}" width="90" height="${7 * PITCH + 4}" fill="url(#sweepG)"/></g>`;
 
-  return { svg: monthLabels + dayLabels + cells + today + sweep, gridW };
+  // A soft green light behind the busiest week; it moves as the activity does.
+  const best = weekly.reduce((b, v, i) => (v > (weekly[b] || 0) ? i : b), 0);
+  const bx = GRID_X + best * PITCH + CELL / 2;
+  const by = GRID_Y + 3 * PITCH + CELL / 2;
+  const glow = `<ellipse class="bestGlow" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="74" ry="96" fill="url(#bestG)"/>`;
+
+  return { svg: monthLabels + dayLabels + glow + cells + today + sweep, gridW };
 }
 
 function legend(xr, y) {
@@ -71,12 +79,14 @@ const livePill = () => `
   ${text(24, 15.5, 'LIVE', { size: 9.5, font: 'm', fill: P.live, ls: 1.6 })}
 </g>`;
 
-function row({ seed, glowX, accent, logo, name, big, caption, days, foot, title, desc }) {
+function row({ accent, logo, name, big, caption, days, foot, title, desc }) {
   const map = heatmap(days);
   const bigW = tw(big, 54, { font: 'd' });
   const body = `
-${sky(W, H, { seed, stars: 40, avoid: [X - 6, GRID_Y - 26, W - 2 * X + 12, 7 * PITCH + 34] })}
-<circle cx="${glowX}" cy="${H / 2}" r="260" fill="url(#glowT)"/>
+<rect width="${W}" height="${H}" rx="${R}" fill="#0F1530"/>
+<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="${R - 0.5}" fill="none" stroke="${P.edge}"/>
+<path d="M${R} 1H${W - R}" stroke="${GREEN[4]}" stroke-opacity=".22" stroke-width="1.5"/>
+<path d="M${R} 1H${W - R}" stroke="url(#edgeG)" stroke-width="2" stroke-linecap="round"/>
 <g class="rise">${logo(X + 9, 37)}${text(X + 26, 41.5, name, { size: 11, font: 'm', fill: accent, ls: 2.4 })}</g>
 ${livePill()}
 <g class="rise" style="animation-delay:.15s">
@@ -93,10 +103,14 @@ ${text(W - X, H - 22, 'LAST 12 MONTHS', { size: 9.5, font: 'm', fill: P.muted, a
 .cell{animation:cell .5s ease-out both}
 @keyframes cell{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 .today{animation:today 1.8s ease-in-out infinite}
+.bestGlow{animation:bestGlow 4s ease-in-out infinite}
+@keyframes bestGlow{0%,100%{opacity:.7}50%{opacity:1}}
 @keyframes today{0%,100%{stroke-opacity:.2}50%{stroke-opacity:1}}
 .sweep{animation:sweepx 7s ease-in-out 2s infinite}
 @keyframes sweepx{0%{transform:translateX(0)}45%,100%{transform:translateX(${(map.gridW + 180).toFixed(0)}px)}}`;
-  const defs = `<linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+  const defs = `<linearGradient id="edgeG" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${GREEN[4]}" stop-opacity="0"/><stop offset=".5" stop-color="${GREEN[4]}"/><stop offset="1" stop-color="${GREEN[4]}" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${W + 260} 0" dur="6s" repeatCount="indefinite"/></linearGradient>
+<radialGradient id="bestG"><stop offset="0" stop-color="${GREEN[4]}" stop-opacity=".42"/><stop offset=".55" stop-color="${GREEN[3]}" stop-opacity=".14"/><stop offset="1" stop-color="${GREEN[3]}" stop-opacity="0"/></radialGradient>
+<linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
   return doc({ w: W, h: H, title, desc, defs, css, body });
 }
 
@@ -113,8 +127,6 @@ export function stats(data) {
 
   return {
     leetcode: row({
-      seed: 17,
-      glowX: 180,
       accent: '#FFA116',
       logo: lcLogo,
       name: 'LEETCODE',
@@ -126,8 +138,6 @@ export function stats(data) {
       desc: `LeetCode (${LEETCODE_USER}): ${lc.solved} problems solved, with a heatmap of submissions over the last 12 months.`,
     }),
     github: row({
-      seed: 29,
-      glowX: 620,
       accent: P.text,
       logo: ghLogo,
       name: 'GITHUB',
