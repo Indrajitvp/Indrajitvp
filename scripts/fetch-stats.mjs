@@ -11,7 +11,7 @@ const CACHE = path.join(ROOT, 'data', 'stats.json');
 
 export const LEETCODE_USER = 'Indrajit_vp';
 export const GITHUB_USER = 'Indrajitvp';
-const WEEKS = 26;
+const WEEKS = 53;
 
 const UA = 'Mozilla/5.0 (compatible; profile-readme-stats)';
 
@@ -19,7 +19,7 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
 const utcToday = () => new Date(`${iso(new Date())}T00:00:00Z`);
 
-// First day (a Sunday) of the 26-week window that ends today.
+// First day (a Sunday) of the 53-week window that ends today, the same span as GitHub's graph.
 function windowStart(today) {
   const lastSunday = addDays(today, -today.getUTCDay());
   return addDays(lastSunday, -(WEEKS - 1) * 7);

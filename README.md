@@ -12,6 +12,7 @@
   <a href="https://indrajitvp.me"><img src="https://img.shields.io/badge/Portfolio-indrajitvp.me-F5C451?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Portfolio: indrajitvp.me"/></a>
   <a href="https://www.linkedin.com/in/indrajit-v-p-40286a325/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
   <a href="https://leetcode.com/u/Indrajit_vp/"><img src="https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=black" alt="LeetCode"/></a>
+  <img src="https://komarev.com/ghpvc/?username=Indrajitvp&label=Profile%20views&color=2DD4BF&style=for-the-badge" alt="Profile views"/>
 </p>
 
 ---
@@ -56,8 +57,11 @@
 ## 📊 Live Stats
 
 <p align="center">
-  <a href="https://leetcode.com/u/Indrajit_vp/"><img src="https://raw.githubusercontent.com/Indrajitvp/Indrajitvp/main/assets/stats-leetcode.svg" alt="LeetCode stats, refreshed daily: problems solved with easy, medium and hard counts, contest rating, and a 26-week activity heatmap." width="49%" /></a>
-  <a href="https://github.com/Indrajitvp"><img src="https://raw.githubusercontent.com/Indrajitvp/Indrajitvp/main/assets/stats-github.svg" alt="GitHub stats, refreshed daily: contributions in the last year, streaks, active days, public repositories, and a 26-week activity heatmap." width="49%" /></a>
+  <a href="https://leetcode.com/u/Indrajit_vp/"><img src="https://raw.githubusercontent.com/Indrajitvp/Indrajitvp/main/assets/stats-leetcode.svg" alt="LeetCode, refreshed daily: problems solved and a heatmap of submissions over the last 12 months." width="100%" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Indrajitvp"><img src="https://raw.githubusercontent.com/Indrajitvp/Indrajitvp/main/assets/stats-github.svg" alt="GitHub, refreshed daily: contributions in the last year and a heatmap of daily contributions over the last 12 months." width="100%" /></a>
 </p>
 
 ---

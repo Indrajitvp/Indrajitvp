@@ -130,13 +130,17 @@ export function rng(seed) {
 }
 
 // The night-sky panel with twinkling stars.
-export function sky(w, h, { seed = 7, stars = 46 } = {}) {
+// `avoid` is an [x, y, w, h] box kept clear of stars, such as a data grid.
+export function sky(w, h, { seed = 7, stars = 46, avoid = null } = {}) {
   const r = rng(seed);
   const dots = Array.from({ length: stars }, () => {
     const x = (r() * w).toFixed(1);
     const y = (r() * h).toFixed(1);
     const s = (0.6 + r() * 1.1).toFixed(2);
-    return `<circle class="twinkle" style="animation-delay:-${(r() * 3).toFixed(2)}s;animation-duration:${(2.2 + r() * 2.5).toFixed(2)}s" cx="${x}" cy="${y}" r="${s}" fill="#fff"/>`;
+    const d = (r() * 3).toFixed(2);
+    const t = (2.2 + r() * 2.5).toFixed(2);
+    if (avoid && x >= avoid[0] && x <= avoid[0] + avoid[2] && y >= avoid[1] && y <= avoid[1] + avoid[3]) return '';
+    return `<circle class="twinkle" style="animation-delay:-${d}s;animation-duration:${t}s" cx="${x}" cy="${y}" r="${s}" fill="#fff"/>`;
   }).join('');
   return `<rect width="${w}" height="${h}" rx="${R}" fill="url(#sky)"/>
 <g clip-path="url(#c)">${dots}</g>

@@ -1,73 +1,68 @@
-import { doc, sky, text, tw, GREEN, P } from '../svg.mjs';
+import { doc, sky, text, tw, GREEN, P, W } from '../svg.mjs';
 import { LEETCODE_USER } from '../fetch-stats.mjs';
 
-const W = 400;
-const X = 26;
-const CELL = 10;
-const PITCH = 13;
-const Y_CHIPS = 178;
+// One full-width row per source: a headline number and a full-year heatmap.
+const H = 282;
+const X = 30;
+const GRID_X = 64; // leaves room for the weekday labels
+const GRID_Y = 140;
+const PITCH = 13.4;
+const CELL = 10.6;
 const fmt = (n) => Number(n).toLocaleString('en-US');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// Pills laid out left to right, wrapping at maxW. Returns { svg, height }.
-function chips(items, x, y, maxW, delay = 0.6) {
-  const CH = 26;
-  const GAP = 7;
-  let cx = 0;
-  let cy = 0;
-  let out = '';
-  items.forEach(({ label, dot }, n) => {
-    const w = Math.ceil(tw(label, 12, { weight: 600 }) + 32);
-    if (cx > 0 && cx + w > maxW) {
-      cx = 0;
-      cy += CH + GAP;
-    }
-    out += `<g transform="translate(${x + cx} ${y + cy})"><g class="pop" style="animation-delay:${(delay + n * 0.06).toFixed(2)}s">
-<rect x=".5" y=".5" width="${w - 1}" height="${CH - 1}" rx="${(CH - 1) / 2}" fill="${P.panel}" stroke="${P.edge}"/>
-<circle cx="13" cy="${CH / 2}" r="3.5" fill="${dot}"/>${text(22, CH / 2 + 4.2, label, { size: 12, weight: 600 })}</g></g>`;
-    cx += w + GAP;
-  });
-  return { svg: out, height: cy + CH };
-}
+// Square-root scale, so a few big days do not wash every other day out to the lightest green.
+const levelOf = (d, max) => d.level ?? (d.count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil(4 * Math.sqrt(d.count / max)))));
 
-// 26 weekly columns, Sunday on top. Cells fade in from left to right.
-function heatmap(days, x, y) {
+function heatmap(days) {
   const max = Math.max(1, ...days.map((d) => d.count));
   const first = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
-  return days
+  let cols = 0;
+  const months = [];
+  const cells = days
     .map((d, i) => {
       const slot = i + first;
       const col = Math.floor(slot / 7);
       const row = slot % 7;
-      const lvl = d.level ?? (d.count === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((4 * d.count) / max))));
-      return `<rect class="fade" style="animation-delay:${(0.5 + col * 0.04).toFixed(2)}s" x="${x + col * PITCH}" y="${y + row * PITCH}" width="${CELL}" height="${CELL}" rx="2" fill="${GREEN[lvl]}"/>`;
+      cols = col + 1;
+      const date = new Date(`${d.date}T00:00:00Z`);
+      // Label a month above the first column that starts in it.
+      if (date.getUTCDate() <= 7 && row === 0 && col > 0) months.push([col, MONTHS[date.getUTCMonth()]]);
+      const x = (GRID_X + col * PITCH).toFixed(1);
+      const y = (GRID_Y + row * PITCH).toFixed(1);
+      return `<rect class="cell" style="animation-delay:${(0.3 + col * 0.022).toFixed(3)}s" x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2.4" fill="${GREEN[levelOf(d, max)]}"/>`;
     })
     .join('');
+
+  const monthLabels = months
+    .map(([col, m]) => text(+(GRID_X + col * PITCH).toFixed(1), GRID_Y - 11, m, { size: 10, fill: P.muted }))
+    .join('');
+  const dayLabels = [
+    [1, 'Mon'],
+    [3, 'Wed'],
+    [5, 'Fri'],
+  ]
+    .map(([row, l]) => text(X, GRID_Y + row * PITCH + 9, l, { size: 10, fill: P.muted }))
+    .join('');
+
+  // Today: the last cell, with a pulsing outline.
+  const last = days.length - 1 + first;
+  const tx = GRID_X + Math.floor(last / 7) * PITCH;
+  const ty = GRID_Y + (last % 7) * PITCH;
+  const today = `<rect class="today" x="${(tx - 2).toFixed(1)}" y="${(ty - 2).toFixed(1)}" width="${CELL + 4}" height="${CELL + 4}" rx="3.5" fill="none" stroke="${GREEN[4]}" stroke-width="1.4"/>`;
+
+  // A soft band of light that sweeps across the grid now and then.
+  const gridW = cols * PITCH;
+  const sweep = `<clipPath id="gridClip"><rect x="${GRID_X - 2}" y="${GRID_Y - 2}" width="${gridW + 4}" height="${7 * PITCH + 4}"/></clipPath>
+<g clip-path="url(#gridClip)"><rect class="sweep" x="${GRID_X - 90}" y="${GRID_Y - 2}" width="90" height="${7 * PITCH + 4}" fill="url(#sweepG)"/></g>`;
+
+  return { svg: monthLabels + dayLabels + cells + today + sweep, gridW };
 }
 
 function legend(xr, y) {
-  const cells = GREEN.map((c, i) => `<rect x="${xr - 30 - (5 - i) * 13}" y="${y - 9}" width="10" height="10" rx="2" fill="${c}"/>`).join('');
-  return `${text(xr - 30 - 5 * 13 - 6, y, 'LESS', { size: 9, font: 'm', fill: P.muted, anchor: 'end', ls: 1 })}${cells}${text(xr, y, 'MORE', { size: 9, font: 'm', fill: P.muted, anchor: 'end', ls: 1 })}`;
+  const cells = GREEN.map((c, i) => `<rect x="${xr - 34 - (5 - i) * 14}" y="${y - 10}" width="${CELL}" height="${CELL}" rx="2.4" fill="${c}"/>`).join('');
+  return `${text(xr - 34 - 5 * 14 - 6, y, 'Less', { size: 10, fill: P.muted, anchor: 'end' })}${cells}${text(xr, y, 'More', { size: 10, fill: P.muted, anchor: 'end' })}`;
 }
-
-// Arc segments of a ring that draw themselves in. parts: [[value, color], ...]
-function donut(cx, cy, r, parts) {
-  const C = 2 * Math.PI * r;
-  const total = parts.reduce((s, [v]) => s + v, 0) || 1;
-  let offset = 0;
-  const arcs = parts
-    .map(([v, color], i) => {
-      const len = Math.max(0, (v / total) * C - 3);
-      const svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 ${C.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})">
-<animate attributeName="stroke-dasharray" from="0 ${C.toFixed(1)}" to="${len.toFixed(1)} ${(C - len).toFixed(1)}" dur="1.3s" begin="${(0.3 + i * 0.25).toFixed(2)}s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/></circle>`;
-      offset += (v / total) * C;
-      return svg;
-    })
-    .join('');
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>${arcs}`;
-}
-
-const ringCenter = (cx, cy, value, caption) =>
-  `<g class="fade" style="animation-delay:.9s">${text(cx, cy + 5, value, { size: 22, font: 'd', anchor: 'middle' })}${text(cx, cy + 19, caption, { size: 8, font: 'm', fill: P.muted, anchor: 'middle', ls: 1.2 })}</g>`;
 
 const livePill = () => `
 <g transform="translate(${W - X - 58} 26)">
@@ -76,27 +71,34 @@ const livePill = () => `
   ${text(24, 15.5, 'LIVE', { size: 9.5, font: 'm', fill: P.live, ls: 1.6 })}
 </g>`;
 
-function shell({ H, seed, accent, glow, title, desc, name, logo, big, sub, ring, chipItems, days, foot }) {
-  const c = chips(chipItems, X, Y_CHIPS, W - 2 * X);
-  const yMap = Y_CHIPS + c.height + 36;
+function row({ seed, glowX, accent, logo, name, big, caption, days, foot, title, desc }) {
+  const map = heatmap(days);
+  const bigW = tw(big, 54, { font: 'd' });
   const body = `
-${sky(W, H, { seed, stars: 26 })}
-<circle cx="${W - 70}" cy="104" r="130" fill="url(#${glow})"/>
-<g class="rise">${logo(X + 9, 37)}${text(X + 26, 41.5, name, { size: 11, font: 'm', fill: accent, ls: 2.2 })}</g>
+${sky(W, H, { seed, stars: 40, avoid: [X - 6, GRID_Y - 26, W - 2 * X + 12, 7 * PITCH + 34] })}
+<circle cx="${glowX}" cy="${H / 2}" r="260" fill="url(#glowT)"/>
+<g class="rise">${logo(X + 9, 37)}${text(X + 26, 41.5, name, { size: 11, font: 'm', fill: accent, ls: 2.4 })}</g>
 ${livePill()}
-<g class="rise" style="animation-delay:.15s">${text(X - 2, 128, big, { size: 72, font: 'd' })}</g>
-<g class="rise" style="animation-delay:.3s">${text(X, 152, sub, { size: 13.5, fill: P.text2 })}</g>
-${ring}
-${c.svg}
-${text(X, yMap - 12, 'LAST 26 WEEKS', { size: 9, font: 'm', fill: P.muted, ls: 1.4 })}
-${legend(W - X, yMap - 12)}
-${heatmap(days, X + 1, yMap)}
-${text(X, yMap + 7 * PITCH + 26, foot, { size: 9.5, font: 'm', fill: P.muted })}
+<g class="rise" style="animation-delay:.15s">
+  ${text(X - 1, 104, big, { size: 54, font: 'd' })}
+  ${text(X + bigW + 12, 103, caption, { size: 15, fill: P.text2 })}
+</g>
+${legend(W - X, 104)}
+${map.svg}
+<rect x="${X}" y="${H - 44}" width="${W - 2 * X}" height="1" fill="rgba(255,255,255,.07)"/>
+${text(X, H - 22, foot, { size: 9.5, font: 'm', fill: P.muted, ls: 0.6 })}
+${text(W - X, H - 22, 'LAST 12 MONTHS', { size: 9.5, font: 'm', fill: P.muted, anchor: 'end', ls: 0.6 })}
 `;
-  return doc({ w: W, h: H, title, desc, body });
+  const css = `
+.cell{animation:cell .5s ease-out both}
+@keyframes cell{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+.today{animation:today 1.8s ease-in-out infinite}
+@keyframes today{0%,100%{stroke-opacity:.2}50%{stroke-opacity:1}}
+.sweep{animation:sweepx 7s ease-in-out 2s infinite}
+@keyframes sweepx{0%{transform:translateX(0)}45%,100%{transform:translateX(${(map.gridW + 180).toFixed(0)}px)}}`;
+  const defs = `<linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+  return doc({ w: W, h: H, title, desc, defs, css, body });
 }
-
-const heightFor = (items) => Y_CHIPS + chips(items, X, Y_CHIPS, W - 2 * X).height + 36 + 7 * PITCH + 26 + 22;
 
 const lcLogo = (cx, cy) => `<path d="M${cx - 3} ${cy - 6}L${cx - 7} ${cy}L${cx - 3} ${cy + 6}M${cx + 3} ${cy - 6}L${cx + 7} ${cy}L${cx + 3} ${cy + 6}" fill="none" stroke="#FFA116" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 const ghLogo = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${P.text}" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="${P.text}"/>`;
@@ -109,63 +111,32 @@ export function stats(data) {
   const when = new Date(stamps[0] || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const foot = `UPDATED ${when.toUpperCase()} · REFRESHED DAILY`;
 
-  const EASY = P.teal;
-  const MED = P.gold;
-  const HARD = P.rose;
-  const lcChips = [
-    { label: `Easy ${fmt(lc.easy)}`, dot: EASY },
-    { label: `Medium ${fmt(lc.medium)}`, dot: MED },
-    { label: `Hard ${fmt(lc.hard)}`, dot: HARD },
-    ...(lc.contests ? [{ label: `${lc.contests} contests`, dot: P.violet }] : []),
-  ];
-  const ghChips = [
-    { label: `${gh.current}-day streak`, dot: '#FB923C' },
-    { label: `${gh.longest}-day best this year`, dot: P.gold },
-    { label: `${gh.activeDays} active days`, dot: P.live },
-    ...(gh.repos != null ? [{ label: `${fmt(gh.repos)} repos`, dot: P.sky }] : []),
-  ];
-  const H = Math.max(heightFor(lcChips), heightFor(ghChips));
-
-  const rx = W - X - 46;
-  const ry = 106;
-  const lcRing =
-    donut(rx, ry, 36, [[lc.easy, EASY], [lc.medium, MED], [lc.hard, HARD]]) +
-    (lc.rating ? ringCenter(rx, ry, fmt(lc.rating), 'RATING') : ringCenter(rx, ry, fmt(lc.hard), 'HARD'));
-  const pct = Math.min(1, gh.activeDays / 365);
-  const ghRing = donut(rx, ry, 36, [[pct, P.live], [1 - pct, 'rgba(0,0,0,0)']]) + ringCenter(rx, ry, `${Math.round(pct * 100)}%`, 'ACTIVE');
-
   return {
-    leetcode: shell({
-      H,
+    leetcode: row({
       seed: 17,
+      glowX: 180,
       accent: '#FFA116',
-      glow: 'glowG',
       logo: lcLogo,
       name: 'LEETCODE',
       big: fmt(lc.solved),
-      sub: 'problems solved',
-      ring: lcRing,
-      chipItems: lcChips,
+      caption: 'problems solved',
       days: lc.days,
       foot,
       title: `LeetCode: ${lc.solved} problems solved`,
-      desc: `LeetCode (${LEETCODE_USER}): ${lc.solved} problems solved. ${lc.easy} easy, ${lc.medium} medium, ${lc.hard} hard.${lc.rating ? ` Contest rating ${lc.rating} across ${lc.contests} contests.` : ''}`,
+      desc: `LeetCode (${LEETCODE_USER}): ${lc.solved} problems solved, with a heatmap of submissions over the last 12 months.`,
     }),
-    github: shell({
-      H,
+    github: row({
       seed: 29,
+      glowX: 620,
       accent: P.text,
-      glow: 'glowT',
       logo: ghLogo,
       name: 'GITHUB',
       big: fmt(gh.total),
-      sub: 'contributions in the last year',
-      ring: ghRing,
-      chipItems: ghChips,
+      caption: 'contributions in the last year',
       days: gh.days,
       foot,
       title: `GitHub: ${gh.total} contributions in the last year`,
-      desc: `GitHub: ${gh.total} contributions in the last year. Current streak ${gh.current} days, longest ${gh.longest} days, ${gh.activeDays} active days${gh.repos != null ? `, ${gh.repos} public repositories` : ''}.`,
+      desc: `GitHub: ${gh.total} contributions in the last year, with a heatmap of daily contributions over the last 12 months.`,
     }),
   };
 }
